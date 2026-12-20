@@ -1,0 +1,9 @@
+{
+  "name": "missionmischief-nurseries",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": { "fetch": "node scripts/fetch-nurseries.js" },
+  "dependencies": {
+    "node-fetch": "^3.3.2"
+  }
+}
