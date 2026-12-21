@@ -6,7 +6,7 @@ A dataset of independent plant nurseries across the United States, automatically
 
 The data lives in [`data/nurseries.json`](data/nurseries.json) and is refreshed on a schedule. Each entry includes name, address, city, state, zip, coordinates, website, phone, and OSM metadata.
 
-**Current count: 0 nurseries** *(run `npm run fetch` to populate)*
+**Current count: 3,579 nurseries**
 
 ## Usage
 
