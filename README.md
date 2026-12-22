@@ -6,7 +6,7 @@ Independent plant nurseries across the USA. Chain retailers (Home Depot, Lowe's,
 
 **Live data:** https://mission-mischief.github.io/nurseries/data/nurseries.json
 
-**Records:** <!-- RECORD_COUNT_START -->3579<!-- RECORD_COUNT_END -->
+**Records:** <!-- RECORD_COUNT_START -->3090<!-- RECORD_COUNT_END -->
 
 ---
 
