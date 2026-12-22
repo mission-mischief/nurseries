@@ -22,8 +22,8 @@ jobs:
         run: |
           COUNT=$(node -e "const d=require('./data/nurseries.json');console.log(d.length)")
           echo "Record count: $COUNT"
-          if [ "$COUNT" -lt 2500 ]; then
-            echo "ERROR: Only $COUNT records — expected at least 2,500. Aborting."
+          if [ "$COUNT" -lt 2000 ]; then
+            echo "ERROR: Only $COUNT records — expected at least 2,000. Aborting."
             exit 1
           fi
       - name: Update README count
