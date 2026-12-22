@@ -18,10 +18,22 @@ jobs:
         run: npm install
       - name: Fetch nurseries
         run: node scripts/fetch-nurseries.js
+      - name: Validate record count
+        run: |
+          COUNT=$(node -e "const d=require('./data/nurseries.json');console.log(d.length)")
+          echo "Record count: $COUNT"
+          if [ "$COUNT" -lt 2500 ]; then
+            echo "ERROR: Only $COUNT records — expected at least 2,500. Aborting."
+            exit 1
+          fi
+      - name: Update README count
+        run: |
+          COUNT=$(node -e "const d=require('./data/nurseries.json');console.log(d.length)")
+          sed -i "s/<!-- RECORD_COUNT_START -->.*<!-- RECORD_COUNT_END -->/<!-- RECORD_COUNT_START -->${COUNT}<!-- RECORD_COUNT_END -->/" README.md
       - name: Commit updated data
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data/nurseries.json
+          git add data/nurseries.json README.md
           git diff --staged --quiet || git commit -m "chore: refresh nursery data $(date -u +%Y-%m-%d)"
           git push

@@ -155,7 +155,7 @@ async function main() {
         if (!name) continue;
         if (isChain(name)) continue;
 
-        const osmId = `osm_${el.type}_${el.id}`;
+        const osmId = `${el.type}/${el.id}`;
         if (seen.has(osmId)) continue;
         seen.add(osmId);
 
@@ -169,20 +169,16 @@ async function main() {
           id:          `nursery_${slugify(addrState)}_${slugify(city)}_${slugify(name)}_${String(el.id).slice(-6)}`,
           name,
           type:        'nursery',
+          subtype:     'nursery',
           address:     street,
           city,
           state:       addrState,
           zip:         el.tags?.['addr:postcode'] || null,
           lat,
           lng,
-          website:     el.tags?.website || null,
-          phone:       el.tags?.phone || null,
-          verified:    false,
-          active:      true,
-          flagged:     false,
-          flagCount:   0,
-          ratingAvg:   null,
-          ratingCount: 0,
+          phone:       el.tags?.phone || el.tags?.['contact:phone'] || null,
+          website:     el.tags?.website || el.tags?.['contact:website'] || null,
+          hasEvents:   false,
           osmId,
           lastUpdated: today,
         });
