@@ -1,5 +1,5 @@
 import fetch from 'node-fetch';
-import { writeFileSync, mkdirSync, existsSync, readFileSync } from 'fs';
+import { writeFileSync, mkdirSync } from 'fs';
 
 const OVERPASS_MIRRORS = [
   'https://overpass.kumi.systems/api/interpreter',
@@ -115,30 +115,15 @@ async function queryOverpass(query) {
   throw new Error('All Overpass mirrors failed');
 }
 
-// Load checkpoint if exists
-function loadCheckpoint() {
-  const path = 'data/nurseries.json';
-  if (existsSync(path)) {
-    const stores = JSON.parse(readFileSync(path, 'utf8'));
-    // Infer done states from IDs
-    const doneStates = new Set(stores.map(s => s.state).filter(Boolean));
-    console.log(`Resuming — ${stores.length} nurseries, ${doneStates.size} states done`);
-    return { stores, doneStates };
-  }
-  return { stores: [], doneStates: new Set() };
-}
-
 async function main() {
   mkdirSync('data', { recursive: true });
 
-  const { stores, doneStates } = loadCheckpoint();
-  const seen = new Set(stores.map(s => s.osmId).filter(Boolean));
+  const stores = [];
+  const seen = new Set();
   const today = new Date().toISOString().slice(0, 10);
 
   for (let i = 0; i < STATE_BBOXES.length; i++) {
     const { state, bbox } = STATE_BBOXES[i];
-
-    if (doneStates.has(state)) continue;
 
     process.stdout.write(`[${i + 1}/${STATE_BBOXES.length}] ${state}... `);
 
