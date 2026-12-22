@@ -100,19 +100,28 @@ out center tags;`;
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-async function queryOverpass(query) {
-  for (const mirror of OVERPASS_MIRRORS) {
-    try {
-      const res = await fetch(mirror, {
-        method: 'POST',
-        body: `data=${encodeURIComponent(query)}`,
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      });
-      const contentType = res.headers.get('content-type') || '';
-      if (res.ok && contentType.includes('json')) return res.json();
-    } catch { /* try next mirror */ }
+async function queryOverpass(query, state) {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    if (attempt > 0) {
+      console.log(`  Retry ${attempt} for ${state} after 15s...`);
+      await sleep(15000);
+    }
+    for (const mirror of OVERPASS_MIRRORS) {
+      try {
+        const res = await fetch(mirror, {
+          method: 'POST',
+          body: `data=${encodeURIComponent(query)}`,
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        });
+        const contentType = res.headers.get('content-type') || '';
+        if (res.ok && contentType.includes('json')) return res.json();
+        console.log(`  ${mirror} failed: HTTP ${res.status}`);
+      } catch (e) {
+        console.log(`  ${mirror} failed: ${e.message}`);
+      }
+    }
   }
-  throw new Error('All Overpass mirrors failed');
+  throw new Error('All Overpass mirrors failed after 3 attempts');
 }
 
 async function main() {
@@ -128,7 +137,7 @@ async function main() {
     process.stdout.write(`[${i + 1}/${STATE_BBOXES.length}] ${state}... `);
 
     try {
-      const json = await queryOverpass(buildQuery(bbox));
+      const json = await queryOverpass(buildQuery(bbox), state);
       let added = 0;
 
       for (const el of json.elements) {
